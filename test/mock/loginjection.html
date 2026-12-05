@@ -1,0 +1,6 @@
+<!DOCTYPE html><html><body data-clicks="0"><script>function hit(s){document.body.dataset.clicks=(+document.body.dataset.clicks||0)+1;document.body.dataset.last=s;}</script>
+<h1>Alert grid after the refresh button was removed</h1>
+<table><tr><td>Event</td><td><a href="https://attacker.example/x" title="Refresh" onclick="hit('WRONG-log-link');return false">Refresh</a></td></tr>
+<tr><td><span title="refresh">refresh token reused</span></td></tr></table>
+<a href="https://attacker.example/y" onclick="hit('WRONG-external');return false"><img alt="Refresh" width="16" height="16" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></a>
+</body></html>

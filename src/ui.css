@@ -1,0 +1,101 @@
+/* Auto-Refresh UI. Cool paper + blue ink; cobalt for actions; green/amber/red
+   only ever mean refresh health. */
+:root {
+  --paper: #f2f4f7;
+  --surface: #ffffff;
+  --ink: #1b2536;
+  --muted: #5d6a7e;
+  --line: #dde3eb;
+  --cobalt: #2f5bd3;
+  --cobalt-ink: #ffffff;
+  --ok: #2b8a57;
+  --warn: #b7791f;
+  --bad: #c2412d;
+  --idle: #a3adbb;
+  --focus: 0 0 0 3px rgba(47, 91, 211, .35);
+  --sans: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light dark;
+  font: 14px/1.45 var(--sans);
+  font-feature-settings: "tnum" 1;
+  color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121a26; --surface: #1a2434; --ink: #e3e8ef; --muted: #95a2b4;
+    --line: #2b3749; --cobalt: #6d8ff0; --cobalt-ink: #0d1420;
+    --ok: #4cb87e; --warn: #e0a64a; --bad: #ec7560; --idle: #5b687b;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); }
+h1, h2, h3 { margin: 0; font-weight: 650; letter-spacing: -.01em; }
+p { margin: 0; }
+a { color: var(--cobalt); }
+
+/* ---------- buttons ---------- */
+button {
+  font: 500 13px/1 var(--sans); color: var(--ink); cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 7px;
+  padding: 8px 12px; transition: border-color .15s, background .15s;
+}
+button:hover { border-color: var(--muted); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: none; box-shadow: var(--focus); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--cobalt); border-color: var(--cobalt); color: var(--cobalt-ink); }
+button.primary:hover { filter: brightness(1.08); }
+button.quiet { background: none; border-color: transparent; color: var(--cobalt); padding: 6px 8px; }
+button.quiet:hover { background: color-mix(in srgb, var(--cobalt) 9%, transparent); }
+button.danger { color: var(--bad); }
+
+/* ---------- fields ---------- */
+input[type=text], input[type=number], textarea, select {
+  font: 13px/1.4 var(--sans); color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; width: 100%;
+}
+textarea, input.code { font-family: var(--code); font-size: 12px; }
+textarea { resize: vertical; min-height: 64px; }
+.field > span { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+.field small { display: block; font-size: 12px; color: var(--muted); margin-top: 5px; }
+
+/* ---------- switch ---------- */
+.switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: var(--muted); user-select: none; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch .track {
+  width: 34px; height: 20px; border-radius: 10px; background: var(--idle);
+  position: relative; transition: background .18s; flex: none;
+}
+.switch .track::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+  border-radius: 50%; background: #fff; transition: transform .18s;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+}
+.switch input:checked + .track { background: var(--cobalt); }
+.switch input:checked + .track::after { transform: translateX(14px); }
+.switch input:focus-visible + .track { box-shadow: var(--focus); }
+
+/* ---------- countdown ring ---------- */
+.ring { position: relative; flex: none; }
+.ring svg { display: block; transform: rotate(-90deg); }
+.ring .bg { stroke: var(--line); }
+.ring .fg { stroke: var(--idle); transition: stroke-dashoffset 1s linear, stroke .3s; }
+.ring[data-state=ok] .fg { stroke: var(--ok); }
+.ring[data-state=warn] .fg { stroke: var(--warn); }
+.ring[data-state=bad] .fg { stroke: var(--bad); }
+.ring .t {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-weight: 650; font-size: 12px; color: var(--ink);
+}
+.ring[data-state=idle] .t { color: var(--muted); font-weight: 500; }
+
+/* ---------- health text ---------- */
+.health-ok { color: var(--ok); }
+.health-warn { color: var(--warn); }
+.health-bad { color: var(--bad); }
+.muted { color: var(--muted); }
+code { font: 12px var(--code); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Auto-Refresh settings</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+  body { padding: 40px 24px 80px; }
+  .page { max-width: 860px; margin: 0 auto; }
+  header.top { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+  header.top .mark { color: var(--cobalt); }
+  header.top h1 { font-size: 22px; }
+  header.top p { color: var(--muted); font-size: 13px; }
+  header.top .tools { margin-left: auto; display: flex; gap: 4px; }
+
+  section + section { margin-top: 40px; }
+  .section-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+  .section-head h2 { font-size: 16px; }
+  .section-head .count { color: var(--muted); font-size: 13px; }
+
+  .add { display: grid; grid-template-columns: 220px 1fr auto; gap: 8px; align-items: end; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .add .msg { grid-column: 1 / -1; font-size: 13px; }
+  .add .msg:empty { display: none; }
+
+  .list { margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .list:empty { display: none; }
+  .empty { margin-top: 12px; color: var(--muted); font-size: 13px; }
+
+  .site + .site { border-top: 1px solid var(--line); }
+  .site.flash { background: color-mix(in srgb, var(--cobalt) 6%, var(--surface)); transition: background 1.5s; }
+  .row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto auto; gap: 14px; align-items: center; padding: 14px 16px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--idle); }
+  .dot[data-state=ok] { background: var(--ok); }
+  .dot[data-state=warn] { background: var(--warn); }
+  .dot[data-state=bad] { background: var(--bad); }
+  .row .name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .host { font-size: 12.5px; margin-top: 1px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .every { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .row .toggle-edit[aria-expanded=true] { background: color-mix(in srgb, var(--cobalt) 9%, transparent); }
+
+  .body { padding: 4px 16px 18px 40px; }
+  .body[hidden] { display: none; }
+  .setup { display: flex; gap: 14px; align-items: center; justify-content: space-between; padding: 12px 14px; margin-bottom: 16px; border-radius: 9px; background: color-mix(in srgb, var(--cobalt) 8%, var(--surface)); font-size: 13px; }
+  .setup button { flex: none; }
+  .warning { font-size: 12.5px; color: var(--warn); margin-bottom: 14px; }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+  .form .full { grid-column: 1 / -1; }
+  .check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; cursor: pointer; }
+  .check input { margin-top: 2px; accent-color: var(--cobalt); }
+  .bar { display: flex; gap: 8px; align-items: center; margin-top: 18px; flex-wrap: wrap; }
+  .bar .spacer { flex: 1; }
+  .msg { font-size: 13px; }
+  .msg.err { color: var(--bad); }
+  .msg.ok { color: var(--ok); }
+
+  .general { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .general .full { grid-column: 1 / -1; }
+
+  @media (max-width: 640px) {
+    .add, .form, .general { grid-template-columns: 1fr; }
+    .row { grid-template-columns: 10px minmax(0, 1fr) auto auto; }
+    .row .every { display: none; }
+    .body { padding-left: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <svg class="mark" width="30" height="30" viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="36 11.1" stroke-linecap="round" transform="rotate(-60 10 10)"/>
+      <circle cx="10" cy="10" r="2.2" fill="currentColor"/>
+    </svg>
+    <div>
+      <h1>Auto-Refresh</h1>
+      <p>Keeps your consoles fresh by clicking their refresh button on a timer.</p>
+    </div>
+    <div class="tools">
+      <button class="quiet" id="export" title="Save every site to a file you can share">Export</button>
+      <button class="quiet" id="import" title="Load sites from an exported file">Import</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <section>
+    <div class="section-head"><h2>Sites</h2><span class="count" id="count"></span></div>
+    <form class="add" id="addForm">
+      <label class="field"><span>Template</span><select id="newTemplate"></select></label>
+      <label class="field"><span>Site address</span><input type="text" id="newUrl" placeholder="https://console.example.local" autocomplete="off"></label>
+      <button class="primary" id="add" type="submit">Add site</button>
+      <p class="msg" id="addMsg"></p>
+    </form>
+    <div class="list" id="list"></div>
+    <p class="empty" id="empty" hidden>No sites yet. Add one above, or open the console and choose <b>Pick the refresh button</b> from the toolbar icon.</p>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>General</h2></div>
+    <div class="general">
+      <label class="switch"><input type="checkbox" id="paused"><span class="track"></span><span>Pause every site</span></label>
+      <label class="field"><span>Notify me after this many failures in a row</span><input type="number" id="notifyAfter" min="1" max="50"></label>
+      <label class="field full"><span>Words that mean “refresh” (used when a saved button can’t be found)</span><input type="text" id="keywords" class="code">
+        <small>A regular expression matched against button labels, tooltips, ids and classes. If more than one button matches, nothing is clicked.</small></label>
+      <div class="bar full" style="margin-top:0"><button class="primary" id="saveGeneral">Save</button><span class="msg" id="generalMsg"></span></div>
+    </div>
+  </section>
+</div>
+
+<template id="siteTpl">
+  <article class="site">
+    <div class="row">
+      <span class="dot" data-state="idle"></span>
+      <div style="min-width:0"><div class="name"></div><div class="host"></div></div>
+      <span class="every"></span>
+      <label class="switch" title="Start or stop refreshing this site. Its settings are kept."><input type="checkbox" class="enabled" aria-label="On"><span class="track"></span></label>
+      <button class="quiet toggle-edit" aria-expanded="false">Edit</button>
+    </div>
+    <div class="body" hidden>
+      <div class="setup" hidden>
+        <p></p>
+        <button class="primary allow">Allow access and turn on</button>
+      </div>
+      <p class="warning" hidden></p>
+      <div class="form">
+        <label class="field"><span>Name</span><input type="text" class="f-name"></label>
+        <label class="field"><span>Refresh every (seconds)</span><input type="number" class="f-interval" min="30">
+          <small>30 seconds is the shortest the browser allows.</small></label>
+        <label class="field"><span>Site addresses, one per line</span><textarea class="f-matches" rows="2"></textarea>
+          <small>For example <code>https://console.example.local</code>. Every page on that address is covered.</small></label>
+        <label class="field"><span>Click style</span>
+          <select class="f-click">
+            <option value="click">Simple click</option>
+            <option value="mouse">Mouse down, up and click (older apps)</option>
+            <option value="pointer">Full pointer sequence (modern apps)</option>
+          </select></label>
+        <label class="field"><span>Ways to find the button, tried in order</span><textarea class="f-targets" rows="4"></textarea>
+          <small>CSS selectors, one per line. <b>Pick button</b> fills these in for you.</small></label>
+        <label class="field"><span>Frames to look in first (optional)</span><textarea class="f-frames" rows="4"></textarea>
+          <small>iframe selectors, outermost first. Every frame on the same site is searched anyway.</small></label>
+        <label class="check full"><input type="checkbox" class="f-fallback"><span>If none of these find the button, look for one labelled “refresh” instead</span></label>
+      </div>
+      <div class="bar">
+        <button class="primary save">Save changes</button>
+        <button class="pick">Pick button</button>
+        <button class="test">Test now</button>
+        <span class="msg"></span>
+        <span class="spacer"></span>
+        <button class="quiet danger del">Delete site</button>
+      </div>
+    </div>
+  </article>
+</template>
+
+<script type="module" src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Auto-Refresh</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+  body { width: 368px; }
+  header { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; }
+  header h1 { font-size: 15px; }
+  header .mark { color: var(--cobalt); display: block; }
+  header .switch { margin-left: auto; }
+  .host { padding: 0 16px 12px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; border-bottom: 1px solid var(--line); }
+  /* minmax(0, 1fr): a long site name must shrink with "…", not widen the card past the popup */
+  main { padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+
+  .site { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .site .top { display: flex; gap: 12px; align-items: center; }
+  .site .text { min-width: 0; flex: 1; }
+  .site h2 { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .site .line { font-size: 12.5px; margin-top: 2px; }
+  .site .actions { display: flex; gap: 2px; margin: 10px -6px -4px; flex-wrap: wrap; }
+  .site .actions .primary { margin-left: 6px; }
+  .site .actions .stop { color: var(--bad); }
+  .access { margin-top: 12px; padding: 12px; border-radius: 9px; background: color-mix(in srgb, var(--cobalt) 8%, var(--surface)); display: grid; gap: 10px; font-size: 13px; }
+  .access button { justify-self: start; }
+  .warning { margin-top: 10px; font-size: 12px; color: var(--warn); }
+  details { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  details summary { cursor: pointer; width: max-content; border-radius: 4px; }
+  details dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 8px 0 0; }
+  details dt { font-weight: 600; }
+  details dd { margin: 0; overflow-wrap: anywhere; }
+
+  .empty { text-align: left; padding: 18px 16px; display: grid; gap: 12px; }
+  .empty p { font-size: 13px; }
+  .empty .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .blocked { padding: 18px 16px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <svg class="mark" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+    <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="36 11.1" stroke-linecap="round" transform="rotate(-60 10 10)"/>
+    <circle cx="10" cy="10" r="2.2" fill="currentColor"/>
+  </svg>
+  <h1>Auto-Refresh</h1>
+  <label class="switch" title="Stop every site from refreshing">
+    <span>Pause all</span><input type="checkbox" id="paused"><span class="track"></span>
+  </label>
+</header>
+<div class="host" id="host"></div>
+<main id="main"></main>
+
+<template id="siteTpl">
+  <section class="site">
+    <div class="top">
+      <div class="ring" data-state="idle">
+        <svg width="46" height="46" viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="19" fill="none" stroke-width="4"/><circle class="fg" cx="23" cy="23" r="19" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="0"/></svg>
+        <span class="t"></span>
+      </div>
+      <div class="text">
+        <h2></h2>
+        <p class="line"></p>
+      </div>
+      <label class="switch" title="Refresh this site on a timer"><input type="checkbox" class="en" aria-label="On"><span class="track"></span></label>
+    </div>
+    <div class="access" hidden>
+      <p></p>
+      <button class="primary allow">Allow access</button>
+    </div>
+    <p class="warning" hidden></p>
+    <div class="actions">
+      <button class="quiet toggle"></button>
+      <button class="quiet run">Refresh now</button>
+      <button class="quiet pick">Re-pick button</button>
+      <button class="quiet edit">Settings</button>
+      <button class="primary adopt" hidden>Keep the button it found</button>
+    </div>
+    <details>
+      <summary>Details</summary>
+      <dl></dl>
+    </details>
+  </section>
+</template>
+
+<script type="module" src="popup.js"></script>
+</body>
+</html>

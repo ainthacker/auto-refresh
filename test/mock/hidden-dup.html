@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><body data-clicks="0"><script>window.__n=0;function hit(src){window.top.document.body.dataset.clicks=(+window.top.document.body.dataset.clicks||0)+1;window.top.document.body.dataset.last=src;}</script><h1>Hidden duplicate button</h1>
+<button class="x-btn btn-reload" style="display:none">hidden</button>
+<button class="x-btn btn-reload" id="ext-gen1234" data-qtip="Refresh">↻</button>
+<label><input type="checkbox" id="auto" onclick="hit('WRONG-auto')"> Auto refresh</label>
+<script>
+// Older-app style: reacts to mousedown+mouseup, ignores plain .click()
+const b=document.getElementById('ext-gen1234');let down=false;
+b.addEventListener('mousedown',()=>down=true);
+b.addEventListener('mouseup',()=>{if(down)hit('hiddendup');down=false;});
+</script></body></html>

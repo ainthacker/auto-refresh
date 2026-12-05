@@ -46,21 +46,23 @@ Installing a newer `.xpi` the same way updates it and keeps your sites.
 
 ### Build the `.xpi` from source
 
-Run this inside the repository folder; it writes `auto-refresh.xpi` next to it.
+Run this inside the repository folder. It creates `auto-refresh.xpi` in that same folder, next to `manifest.json`.
 
 macOS / Linux:
 
 ```bash
-zip -r -FS ../auto-refresh.xpi manifest.json src icons
+zip -r -FS auto-refresh.xpi manifest.json src icons
 ```
 
 Windows 10 / 11 (Command Prompt or PowerShell, uses the built-in `tar`):
 
 ```
-tar --format=zip -cf ..\auto-refresh.xpi manifest.json src icons
+tar --format=zip -cf auto-refresh.xpi manifest.json src icons
 ```
 
-On macOS / Linux, `./build.sh` does the same and names the file with the version number (`dist/auto-refresh-<version>.xpi`).
+On macOS / Linux, `./build.sh` does the same and puts the version in the name (`auto-refresh-<version>.xpi`).
+
+The `.xpi` sitting in the folder doesn't affect **Load unpacked** in Chrome, Brave or Edge, which only reads `manifest.json`, `src` and `icons`. Git ignores `.xpi` files, so the build is never committed by accident.
 
 ---
 
@@ -262,7 +264,7 @@ src/options.*        settings page
 src/ui.css           shared styles
 test/e2e.mjs         end-to-end test (Chrome for Testing + Playwright)
 test/mock/           mock consoles used by the test
-build.sh             packs dist/auto-refresh-<version>.xpi
+build.sh             packs auto-refresh-<version>.xpi into this folder
 ```
 
 Build:

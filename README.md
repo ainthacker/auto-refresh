@@ -20,12 +20,16 @@ There are two ways to get it:
 
 ### Chrome, Brave, Edge
 
-1. Get a folder containing `manifest.json`, either the repository folder or the release `.xpi` renamed to `.zip` and unzipped. Keep it somewhere permanent, for example `Documents/auto-refresh`.
+These browsers load an extension from a **folder**, not a file, so **Load unpacked** won't accept the `.xpi`. Get a folder first:
+
+1. On the [latest release](../../releases/latest), download **Source code (zip)** and double-click it to unzip. You get a folder such as `auto-refresh-1.3.0` that contains `manifest.json`. Move it somewhere permanent, for example `Documents`.
+
+   If you already have the `.xpi`, unzip that instead. Finder won't open `.xpi`, so rename it to `.zip` first, or run `unzip auto-refresh-<version>.xpi -d auto-refresh`. A cloned repository folder also works.
 2. Open `chrome://extensions` (`brave://extensions`, `edge://extensions`) and turn on **Developer mode**.
-3. Click **Load unpacked** and select that folder.
+3. Click **Load unpacked** and select that folder (the one with `manifest.json` directly inside it).
 4. Pin **Auto-Refresh** from the puzzle-piece menu.
 
-Don't delete or move the folder afterwards; the browser loads the extension from it. After pulling a new version, press the reload ↻ icon on the extension's card.
+Keep the folder where it is: the browser loads the extension from it every time it starts. To update, replace the folder's contents with the new version and press the reload ↻ icon on the extension's card.
 
 ### Firefox
 
